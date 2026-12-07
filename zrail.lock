@@ -2,12 +2,12 @@
 schema = 3
 semantics = 6
 producer = "0.0.3-rc.8"
-contract_sha256 = "63b461e200267163ce3b5669cd2656925347a51733d7cab017a774bae5885d9c"
+contract_sha256 = "9c9a5fbb2f8f47da5cb9ead19557464a33b298741acbd8133774aad80528afe6"
 
 [analysis]
-inventory_sha256 = "a9db93093ef78374ab0622b0940bfd27eeee05e9545f1702151328ec8b8db00b"
+inventory_sha256 = "f46d4d5eb824a3357caf86090fbd0457adbde7a9f5ecf8d5b36bd2dfe2c036a3"
 exclusions_sha256 = "558ec057ec16458b06b14492225f2c7fc82945aacba1d6ebd42f6bd7290a43d9"
-cargo_lock_sha256 = "6befbce7f8887d722cfdb34bdd35c9de0dcb6beffc5c26d87dff003413ce5429"
+cargo_lock_sha256 = "e59ef087ec3c0c2c8f7dda9eb30a0f0c13c4564f9d228ddc12f63a12bce93189"
 cargo_features_sha256 = "06a925ead11ebf56c3f886f791bf5bb013b9e61979fb3d6bc989477b46f2d77a"
 feature_worlds_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 feature_worlds = 0
@@ -24,7 +24,7 @@ analyzer_semantics = 6
 
 [[analysis.contract_source]]
 path = "zrail.toml"
-sha256 = "7f95abc430410c73154ab527d0fc8e52b8550e5ad9fcbd0dc5a531d2b7c93f40"
+sha256 = "e15235cc36264589f6954a69049a9f893b1904a333ec3ea63745e411add7f86b"
 
 [[package]]
 name = "rafter-codec"
@@ -129,7 +129,7 @@ default_features = true
 [package.dependency.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-app.git"
-rev = "96e7d7ff0d262b3cc944675c6e1206acb1e6ae33"
+rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495"
 
 [[package.dependency]]
 alias = "rafter-codec"
@@ -184,7 +184,7 @@ default_features = true
 [package.dependency.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-app.git"
-rev = "96e7d7ff0d262b3cc944675c6e1206acb1e6ae33"
+rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495"
 
 [[package.dependency]]
 alias = "rafter-storage"

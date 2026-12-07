@@ -275,7 +275,7 @@ source = "git+https://github.com/zraftz/rafter.git?rev=e6aa7588d1c2570b13a7a555c
 [[package]]
 name = "rafter-app"
 version = "0.0.2-alpha.1"
-source = "git+https://github.com/zraftz/rafter-app.git?rev=96e7d7ff0d262b3cc944675c6e1206acb1e6ae33#96e7d7ff0d262b3cc944675c6e1206acb1e6ae33"
+source = "git+https://github.com/zraftz/rafter-app.git?rev=8025da8dddef2eb8e4388b12e41d5e0bbadd9495#8025da8dddef2eb8e4388b12e41d5e0bbadd9495"
 dependencies = [
  "rafter",
  "rafter-runtime-api",
@@ -316,7 +316,7 @@ dependencies = [
 [[package]]
 name = "rafter-service"
 version = "0.0.2-alpha.1"
-source = "git+https://github.com/zraftz/rafter-app.git?rev=96e7d7ff0d262b3cc944675c6e1206acb1e6ae33#96e7d7ff0d262b3cc944675c6e1206acb1e6ae33"
+source = "git+https://github.com/zraftz/rafter-app.git?rev=8025da8dddef2eb8e4388b12e41d5e0bbadd9495#8025da8dddef2eb8e4388b12e41d5e0bbadd9495"
 dependencies = [
  "rafter",
  "rafter-app",

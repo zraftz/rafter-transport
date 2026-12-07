@@ -13,11 +13,11 @@ rust-version = "1.88"
 
 [workspace.dependencies]
 rafter = { git = "https://github.com/zraftz/rafter.git", rev = "e6aa7588d1c2570b13a7a555ca9e86292d2909d0" }
-rafter-crc32 = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
-rafter-runtime = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
-rafter-storage = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
-rafter-app = { git = "https://github.com/zraftz/rafter-app.git", rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495" }
-rafter-service = { git = "https://github.com/zraftz/rafter-app.git", rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495" }
+rafter-crc32 = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d" }
+rafter-runtime = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d" }
+rafter-storage = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d" }
+rafter-app = { git = "https://github.com/zraftz/rafter-app.git", rev = "e6bb1f0ccc52dcaf1dd04ae00c096ccd59f8b42e" }
+rafter-service = { git = "https://github.com/zraftz/rafter-app.git", rev = "e6bb1f0ccc52dcaf1dd04ae00c096ccd59f8b42e" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

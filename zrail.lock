@@ -2,12 +2,12 @@
 schema = 3
 semantics = 6
 producer = "0.0.3-rc.8"
-contract_sha256 = "9c9a5fbb2f8f47da5cb9ead19557464a33b298741acbd8133774aad80528afe6"
+contract_sha256 = "bb7f519792535e0470ecf35618d049bfd04c2b60e67c18545ea92d1763bd0432"
 
 [analysis]
-inventory_sha256 = "f46d4d5eb824a3357caf86090fbd0457adbde7a9f5ecf8d5b36bd2dfe2c036a3"
+inventory_sha256 = "82c50b54f3d3fbed2a91510f5b6a0f688cb0a7e5d0cae874c1d8777fded87738"
 exclusions_sha256 = "558ec057ec16458b06b14492225f2c7fc82945aacba1d6ebd42f6bd7290a43d9"
-cargo_lock_sha256 = "e59ef087ec3c0c2c8f7dda9eb30a0f0c13c4564f9d228ddc12f63a12bce93189"
+cargo_lock_sha256 = "a5cb6e502201d1d9507ece4b58ba22bffa87b5d5d9ac1391e167ebfea3929d23"
 cargo_features_sha256 = "06a925ead11ebf56c3f886f791bf5bb013b9e61979fb3d6bc989477b46f2d77a"
 feature_worlds_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 feature_worlds = 0
@@ -24,7 +24,7 @@ analyzer_semantics = 6
 
 [[analysis.contract_source]]
 path = "zrail.toml"
-sha256 = "e15235cc36264589f6954a69049a9f893b1904a333ec3ea63745e411add7f86b"
+sha256 = "fd9c34d92405cd38ee5d044b3070b66d419ab7734b6c7c27229e1a81a1bf9685"
 
 [[package]]
 name = "rafter-codec"
@@ -68,7 +68,7 @@ default_features = true
 [package.dependency.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-runtime.git"
-rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17"
+rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d"
 
 [[package]]
 name = "rafter-transport-tls"
@@ -129,7 +129,7 @@ default_features = true
 [package.dependency.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-app.git"
-rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495"
+rev = "e6bb1f0ccc52dcaf1dd04ae00c096ccd59f8b42e"
 
 [[package.dependency]]
 alias = "rafter-codec"
@@ -156,7 +156,7 @@ default_features = true
 [package.dependency.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-runtime.git"
-rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17"
+rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d"
 
 [[package.dependency]]
 alias = "rafter-runtime"
@@ -170,7 +170,7 @@ default_features = true
 [package.dependency.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-runtime.git"
-rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17"
+rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d"
 
 [[package.dependency]]
 alias = "rafter-service"
@@ -184,7 +184,7 @@ default_features = true
 [package.dependency.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-app.git"
-rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495"
+rev = "e6bb1f0ccc52dcaf1dd04ae00c096ccd59f8b42e"
 
 [[package.dependency]]
 alias = "rafter-storage"
@@ -198,7 +198,7 @@ default_features = true
 [package.dependency.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-runtime.git"
-rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17"
+rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d"
 
 [[package.dependency]]
 alias = "rustls"

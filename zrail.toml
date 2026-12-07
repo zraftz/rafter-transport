@@ -31,7 +31,7 @@ reason = "The codec and transport use the shared checksum primitive for their fr
 [dependencies.crate_root.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-runtime.git"
-rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17"
+rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d"
 
 [[dependencies.crate_root]]
 package = "rafter-service"
@@ -40,7 +40,7 @@ reason = "The authenticated transport implements the service transport contract.
 [dependencies.crate_root.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-app.git"
-rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495"
+rev = "e6bb1f0ccc52dcaf1dd04ae00c096ccd59f8b42e"
 
 [[dependencies.crate_root]]
 package = "rafter-app"
@@ -49,7 +49,7 @@ reason = "Integration tests compose the transport with a single application grou
 [dependencies.crate_root.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-app.git"
-rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495"
+rev = "e6bb1f0ccc52dcaf1dd04ae00c096ccd59f8b42e"
 
 [[dependencies.crate_root]]
 package = "rafter-runtime"
@@ -58,7 +58,7 @@ reason = "Integration tests drive a durable Raft node."
 [dependencies.crate_root.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-runtime.git"
-rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17"
+rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d"
 
 [[dependencies.crate_root]]
 package = "rafter-storage"
@@ -67,7 +67,7 @@ reason = "Integration tests use the runtime storage implementations."
 [dependencies.crate_root.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-runtime.git"
-rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17"
+rev = "ac8c67a4c4f75590f2bc8aafe09e4dc48d20083d"
 
 [[dependencies.crate_root]]
 package = "proptest"

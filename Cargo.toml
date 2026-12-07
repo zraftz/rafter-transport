@@ -1,0 +1,28 @@
+[workspace]
+members = [
+    "crates/rafter-codec",
+    "crates/rafter-transport-tls",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/zraftz/rafter-transport"
+rust-version = "1.88"
+
+[workspace.dependencies]
+rafter = { git = "https://github.com/zraftz/rafter.git", rev = "e6aa7588d1c2570b13a7a555ca9e86292d2909d0" }
+rafter-crc32 = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
+rafter-runtime = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
+rafter-storage = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
+rafter-app = { git = "https://github.com/zraftz/rafter-app.git", rev = "dc25c83b5ed87c964977d8ed35db339542e890ec" }
+rafter-service = { git = "https://github.com/zraftz/rafter-app.git", rev = "dc25c83b5ed87c964977d8ed35db339542e890ec" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+pedantic = "warn"

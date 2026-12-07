@@ -1,0 +1,27 @@
+[package]
+name = "rafter-transport-tls"
+version = "0.0.2-alpha.1"
+description = "Bounded mutually authenticated TLS peer transport for Rafter."
+keywords = ["raft", "consensus", "tls", "mtls", "distributed-systems"]
+categories = ["network-programming", "concurrency"]
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+fs4 = { version = "1.1.0", default-features = false, features = ["sync"] }
+rafter.workspace = true
+rafter-codec = { path = "../rafter-codec" }
+rafter-crc32.workspace = true
+rafter-service.workspace = true
+rustls = { version = "0.23.45", default-features = false, features = ["ring", "std"] }
+sha2 = "0.10.9"
+
+[dev-dependencies]
+rafter-app.workspace = true
+rafter-runtime.workspace = true
+rafter-storage.workspace = true
+
+[lints]
+workspace = true

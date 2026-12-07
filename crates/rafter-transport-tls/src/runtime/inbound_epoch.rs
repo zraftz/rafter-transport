@@ -1,4 +1,4 @@
-//! In-memory fencing for superseded live inbound connection epochs.
+//! In-memory fencing for superseded inbound connection epochs.
 
 use std::{
     collections::BTreeMap,
@@ -9,14 +9,15 @@ use std::{
 use crate::{ConnectionSession, PeerId};
 
 #[derive(Debug)]
-struct ActiveEpoch {
-    session: ConnectionSession,
-    socket: Arc<TcpStream>,
+struct PeerEpoch {
+    // Retained after the socket closes to fence delayed installs.
+    latest_session: ConnectionSession,
+    socket: Option<Arc<TcpStream>>,
 }
 
 #[derive(Debug, Default)]
 pub(crate) struct InboundEpochs {
-    current: Mutex<BTreeMap<PeerId, ActiveEpoch>>,
+    peers: Mutex<BTreeMap<PeerId, PeerEpoch>>,
 }
 
 impl InboundEpochs {
@@ -27,17 +28,25 @@ impl InboundEpochs {
         socket: Arc<TcpStream>,
     ) -> Result<Option<InboundEpochGuard>, ()> {
         let previous = {
-            let mut current = self.current.lock().map_err(|_| ())?;
-            if current
+            let mut peers = self.peers.lock().map_err(|_| ())?;
+            if peers
                 .get(&peer)
-                .is_some_and(|active| active.session >= session)
+                .is_some_and(|epoch| epoch.latest_session >= session)
             {
                 return Ok(None);
             }
-            current.insert(peer.clone(), ActiveEpoch { session, socket })
+            peers
+                .insert(
+                    peer.clone(),
+                    PeerEpoch {
+                        latest_session: session,
+                        socket: Some(socket),
+                    },
+                )
+                .and_then(|epoch| epoch.socket)
         };
         if let Some(previous) = previous {
-            let _ = previous.socket.shutdown(Shutdown::Both);
+            let _ = previous.shutdown(Shutdown::Both);
         }
         Ok(Some(InboundEpochGuard {
             epochs: Arc::clone(self),
@@ -47,9 +56,9 @@ impl InboundEpochs {
     }
 
     pub(crate) fn is_current(&self, peer: &PeerId, session: ConnectionSession) -> Result<bool, ()> {
-        self.current
+        self.peers
             .lock()
-            .map(|current| is_current_epoch(&current, peer, session))
+            .map(|peers| is_current_epoch(&peers, peer, session))
             .map_err(|_| ())
     }
 
@@ -59,28 +68,29 @@ impl InboundEpochs {
         session: ConnectionSession,
         operation: impl FnOnce() -> R,
     ) -> Result<Option<R>, ()> {
-        let current = self.current.lock().map_err(|_| ())?;
-        if !is_current_epoch(&current, peer, session) {
+        let peers = self.peers.lock().map_err(|_| ())?;
+        if !is_current_epoch(&peers, peer, session) {
             return Ok(None);
         }
         Ok(Some(operation()))
     }
 
-    fn remove_if_current(&self, peer: &PeerId, session: ConnectionSession) {
-        if let Ok(mut current) = self.current.lock() {
-            let remove = current
-                .get(peer)
-                .is_some_and(|active| active.session == session);
-            if remove {
-                current.remove(peer);
-            }
+    fn clear_if_current(&self, peer: &PeerId, session: ConnectionSession) {
+        let Ok(mut peers) = self.peers.lock() else {
+            return;
+        };
+        if let Some(epoch) = peers
+            .get_mut(peer)
+            .filter(|epoch| epoch.latest_session == session)
+        {
+            epoch.socket = None;
         }
     }
 
     pub(crate) fn shutdown_all(&self) -> Result<(), ()> {
-        let current = self.current.lock().map_err(|_| ())?;
-        for active in current.values() {
-            let _ = active.socket.shutdown(Shutdown::Both);
+        let peers = self.peers.lock().map_err(|_| ())?;
+        for socket in peers.values().filter_map(|epoch| epoch.socket.as_ref()) {
+            let _ = socket.shutdown(Shutdown::Both);
         }
         Ok(())
     }
@@ -108,18 +118,18 @@ impl InboundEpochGuard {
 }
 
 fn is_current_epoch(
-    current: &BTreeMap<PeerId, ActiveEpoch>,
+    peers: &BTreeMap<PeerId, PeerEpoch>,
     peer: &PeerId,
     session: ConnectionSession,
 ) -> bool {
-    current
+    peers
         .get(peer)
-        .is_some_and(|active| active.session == session)
+        .is_some_and(|epoch| epoch.latest_session == session && epoch.socket.is_some())
 }
 
 impl Drop for InboundEpochGuard {
     fn drop(&mut self) {
-        self.epochs.remove_if_current(&self.peer, self.session);
+        self.epochs.clear_if_current(&self.peer, self.session);
     }
 }
 

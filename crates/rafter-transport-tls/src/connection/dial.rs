@@ -5,7 +5,7 @@ mod endpoint;
 
 use std::{
     collections::BTreeSet,
-    net::TcpStream,
+    io,
     sync::{atomic::Ordering, Arc},
     time::{Duration, Instant},
 };
@@ -19,7 +19,7 @@ use self::classify::endpoint_failed;
 use self::endpoint::dial_endpoint;
 
 use super::backoff::configuration_reprobe_delay;
-use super::sender::SenderContext;
+use super::{io::write_all_flush, outbound_socket::OutboundSocket, sender::SenderContext};
 
 #[derive(Debug)]
 pub(crate) enum DialError {
@@ -32,7 +32,7 @@ pub(crate) enum DialError {
 }
 
 pub(crate) struct OutboundConnection {
-    pub(crate) stream: StreamOwned<ClientConnection, TcpStream>,
+    stream: StreamOwned<ClientConnection, OutboundSocket>,
     pub(crate) sequence: crate::OutboundSequence,
     pub(crate) frame_bytes: usize,
     pub(crate) endpoint_generation: EndpointGeneration,
@@ -89,6 +89,11 @@ impl DialAttemptState {
 }
 
 impl OutboundConnection {
+    pub(crate) fn write_frame(&mut self, bytes: &[u8], timeout: Duration) -> io::Result<()> {
+        self.stream.sock.begin_timeout(timeout)?;
+        write_all_flush(&mut self.stream, bytes)
+    }
+
     pub(crate) fn stability_proven(&self) -> bool {
         const BACKOFF_RESET_AFTER: Duration = Duration::from_secs(30);
 

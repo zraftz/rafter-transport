@@ -76,6 +76,12 @@ impl RuntimeControl {
     }
 
     pub(crate) fn request_shutdown(&self) {
+        match self.shutdown_started.lock() {
+            Ok(mut started) => {
+                started.get_or_insert_with(Instant::now);
+            }
+            Err(_) => self.fail("transport shutdown timer is poisoned"),
+        }
         self.shutdown.store(true, Ordering::Release);
         loop {
             let lifecycle = self.lifecycle.load(Ordering::Acquire);
@@ -95,14 +101,6 @@ impl RuntimeControl {
             {
                 break;
             }
-        }
-        match self.shutdown_started.lock() {
-            Ok(mut started) => {
-                if started.is_none() {
-                    *started = Some(Instant::now());
-                }
-            }
-            Err(_) => self.fail("transport shutdown timer is poisoned"),
         }
     }
 
@@ -127,15 +125,25 @@ impl RuntimeControl {
     }
 
     pub(crate) fn shutdown_grace_expired(&self) -> bool {
+        self.shutdown_requested() && self.shutdown_wait_limit().is_zero()
+    }
+
+    /// Caps even waits that start before shutdown. Once the grace timer is
+    /// installed, each subsequent wait uses only the time remaining.
+    pub(crate) fn shutdown_wait_limit(&self) -> Duration {
+        if self.terminal() || self.stopping_while_paused() {
+            return Duration::ZERO;
+        }
         if !self.shutdown_requested() {
-            return false;
+            return self.shutdown_grace;
         }
-        match self.shutdown_started.lock() {
-            Ok(started) => started
-                .as_ref()
-                .is_some_and(|started| started.elapsed() >= self.shutdown_grace),
-            Err(_) => true,
-        }
+        self.shutdown_started
+            .lock()
+            .map_or(Duration::ZERO, |started| {
+                started.map_or(Duration::ZERO, |started| {
+                    self.shutdown_grace.saturating_sub(started.elapsed())
+                })
+            })
     }
 
     pub(crate) fn accepts_send(&self) -> bool {

@@ -34,10 +34,11 @@ where
             break;
         }
         if context.control.starting() {
-            thread::sleep(context.poll);
+            thread::sleep(context.poll.min(context.control.shutdown_wait_limit()));
             continue;
         }
-        let item = match context.queue.pop_snapshot_timeout(context.poll) {
+        let wait = context.poll.min(context.control.shutdown_wait_limit());
+        let item = match context.queue.pop_snapshot_timeout(wait) {
             Ok(Some(item)) => item,
             Ok(None) => match context.queue.snapshots_closed_and_empty() {
                 Ok(true) => break,

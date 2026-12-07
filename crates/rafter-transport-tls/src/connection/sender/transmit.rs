@@ -6,7 +6,6 @@
 //! item. Dial policy and queue lifecycle stay with the sender loop.
 
 use crate::connection::dial::OutboundConnection;
-use crate::connection::io::write_all_flush;
 use crate::diagnostics::increment;
 use crate::queue::{OutboundItem, RequeueOutcome};
 
@@ -84,7 +83,7 @@ pub(super) fn transmit_current<G>(
     let Some(open) = connection.as_mut() else {
         return WorkerStep::Retry;
     };
-    if write_all_flush(&mut open.stream, encoded).is_err() {
+    if open.write_frame(encoded, context.timeouts.write()).is_err() {
         return handle_write_failure(context, connection, current, retry_attempt);
     }
 

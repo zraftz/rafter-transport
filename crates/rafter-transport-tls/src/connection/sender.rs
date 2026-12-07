@@ -48,7 +48,12 @@ where
             break;
         }
         if context.control.starting() {
-            thread::sleep(context.timeouts.poll());
+            thread::sleep(
+                context
+                    .timeouts
+                    .poll()
+                    .min(context.control.shutdown_wait_limit()),
+            );
             continue;
         }
 
@@ -133,7 +138,11 @@ pub(super) fn should_stop<G>(context: &SenderContext<G>) -> bool {
 }
 
 fn poll_work<G>(context: &SenderContext<G>, current: &mut Option<OutboundItem<G>>) -> WorkerStep {
-    match context.queue.pop_timeout(context.timeouts.poll()) {
+    let wait = context
+        .timeouts
+        .poll()
+        .min(context.control.shutdown_wait_limit());
+    match context.queue.pop_timeout(wait) {
         Ok(item) => *current = item,
         Err(OutboundQueueError::Closed) => {}
         Err(OutboundQueueError::Full(_)) => {

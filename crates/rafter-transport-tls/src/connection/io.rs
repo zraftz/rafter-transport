@@ -104,18 +104,6 @@ impl Error for PeerFrameIoError {
     }
 }
 
-pub(crate) fn complete_client_tls(
-    connection: &mut rustls::ClientConnection,
-    socket: &mut TcpStream,
-    deadline: HandshakeDeadline,
-) -> io::Result<()> {
-    let mut socket = deadline.socket(socket);
-    while connection.is_handshaking() {
-        connection.complete_io(&mut socket)?;
-    }
-    Ok(())
-}
-
 pub(crate) fn complete_server_tls(
     connection: &mut rustls::ServerConnection,
     socket: &mut TcpStream,

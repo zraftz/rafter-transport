@@ -205,8 +205,9 @@ where
     /// Begins idempotent graceful shutdown.
     ///
     /// New sends are refused immediately. Accepted outbound work drains until
-    /// queues empty or the configured grace period expires. Inbound sockets are
-    /// closed so receiver workers wake promptly.
+    /// queues empty or the configured grace period expires, including when
+    /// outbound connect, handshake, or write operations are already in progress.
+    /// Inbound sockets close so receiver workers wake promptly.
     pub fn shutdown(&self) {
         self.control.request_shutdown();
         for queue in self.queues.values() {
@@ -229,6 +230,9 @@ where
     }
 
     /// Shuts down and joins every currently owned worker.
+    ///
+    /// The grace period bounds outbound network waits. Joining also waits
+    /// for embedding-provided callbacks that are already running.
     ///
     /// # Errors
     ///

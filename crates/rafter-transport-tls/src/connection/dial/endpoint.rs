@@ -1,11 +1,6 @@
 //! One endpoint's TCP, TLS, and Rafter handshake attempt.
 
-use std::{
-    net::{SocketAddr, TcpStream},
-    sync::atomic::Ordering,
-    sync::Arc,
-    time::Instant,
-};
+use std::{net::SocketAddr, sync::atomic::Ordering, sync::Arc, time::Instant};
 
 use rustls::{ClientConnection, StreamOwned};
 
@@ -20,16 +15,15 @@ use super::classify::{
 };
 use super::{DialError, OutboundConnection, OutboundPresence};
 use crate::connection::{
-    deadline::HandshakeDeadline,
-    io::{complete_client_tls, read_server_hello, write_client_hello},
+    io::{read_server_hello, write_client_hello},
+    outbound_socket::OutboundSocket,
     sender::SenderContext,
 };
 
 struct TlsChannel {
     address: SocketAddr,
     connection: ClientConnection,
-    socket: TcpStream,
-    deadline: HandshakeDeadline,
+    socket: OutboundSocket,
     authenticated: AuthenticatedTlsPeer,
 }
 
@@ -73,18 +67,23 @@ fn establish_tls<G>(
     generation: EndpointGeneration,
 ) -> Result<TlsChannel, DialError> {
     let address = endpoint.address();
-    let Ok(mut socket) = TcpStream::connect_timeout(&address, context.timeouts.connect()) else {
+    let Ok(mut socket) = OutboundSocket::connect(
+        address,
+        Arc::clone(&context.control),
+        context.timeouts.connect(),
+        context.timeouts.poll(),
+    ) else {
         endpoint_failed(context);
         return Err(DialError::Retry(format!(
             "TCP connection to {address} failed"
         )));
     };
-    let Ok(deadline) = configure_handshake_socket(&socket, context) else {
+    if socket.begin_timeout(context.timeouts.handshake()).is_err() {
         endpoint_failed(context);
         return Err(DialError::Retry(format!(
             "could not configure handshake I/O for {address}"
         )));
-    };
+    }
     let Ok(mut connection) = context.identity.client_connection(endpoint.server_name()) else {
         tls_failed(context);
         return Err(DialError::ConfigurationBlocked {
@@ -95,11 +94,13 @@ fn establish_tls<G>(
             ),
         });
     };
-    if complete_client_tls(&mut connection, &mut socket, deadline).is_err() {
-        tls_failed(context);
-        return Err(DialError::Retry(format!(
-            "TLS handshake with {address} failed"
-        )));
+    while connection.is_handshaking() {
+        if connection.complete_io(&mut socket).is_err() {
+            tls_failed(context);
+            return Err(DialError::Retry(format!(
+                "TLS handshake with {address} failed"
+            )));
+        }
     }
     increment(&context.counters.tls_handshakes);
     let authenticated = authenticate_client_connection(&connection, &context.certificates)
@@ -126,7 +127,6 @@ fn establish_tls<G>(
         address,
         connection,
         socket,
-        deadline,
         authenticated,
     })
 }
@@ -135,12 +135,11 @@ fn negotiate_rafter<G>(
     context: &SenderContext<G>,
     channel: TlsChannel,
     generation: EndpointGeneration,
-) -> Result<(StreamOwned<ClientConnection, TcpStream>, usize), DialError> {
+) -> Result<(StreamOwned<ClientConnection, OutboundSocket>, usize), DialError> {
     let TlsChannel {
         address,
         connection,
         socket,
-        deadline,
         authenticated,
     } = channel;
     let hello = context
@@ -152,18 +151,15 @@ fn negotiate_rafter<G>(
         })?;
     let mut stream = StreamOwned::new(connection, socket);
     let mut scratch = Vec::new();
-    let server_hello = {
-        let mut handshake_stream = deadline.stream(&mut stream);
-        write_client_hello(&mut handshake_stream, &hello, &mut scratch).map_err(|_| {
-            tls_failed(context);
-            DialError::Retry(format!("writing the client hello to {address} failed"))
-        })?;
-        read_server_hello(&mut handshake_stream, &mut scratch).map_err(|_| {
-            increment(&context.counters.malformed_frames);
-            endpoint_failed(context);
-            DialError::Retry(format!("reading the server hello from {address} failed"))
-        })?
-    };
+    write_client_hello(&mut stream, &hello, &mut scratch).map_err(|_| {
+        tls_failed(context);
+        DialError::Retry(format!("writing the client hello to {address} failed"))
+    })?;
+    let server_hello = read_server_hello(&mut stream, &mut scratch).map_err(|_| {
+        increment(&context.counters.malformed_frames);
+        endpoint_failed(context);
+        DialError::Retry(format!("reading the server hello from {address} failed"))
+    })?;
     let negotiated = context
         .handshake
         .validate_server_hello(&context.peer, &authenticated, &server_hello)
@@ -172,12 +168,6 @@ fn negotiate_rafter<G>(
             let message = format!("Rafter handshake with {address} failed: {error}");
             classify_dial_error(&error, server_hello.status(), generation, message)
         })?;
-    configure_established_socket(&stream.sock, context).map_err(|_| {
-        tls_failed(context);
-        DialError::Retry(format!(
-            "configuring the established stream to {address} failed"
-        ))
-    })?;
     let frame_bytes = usize::try_from(negotiated.frame_bytes()).map_err(|_| {
         DialError::Terminal(format!(
             "negotiated frame bound {} does not fit local address space",
@@ -185,22 +175,4 @@ fn negotiate_rafter<G>(
         ))
     })?;
     Ok((stream, frame_bytes))
-}
-
-fn configure_handshake_socket<G>(
-    socket: &TcpStream,
-    context: &SenderContext<G>,
-) -> std::io::Result<HandshakeDeadline> {
-    socket.set_nodelay(true)?;
-    let deadline = HandshakeDeadline::new(context.timeouts.handshake())?;
-    deadline.configure(socket)?;
-    Ok(deadline)
-}
-
-fn configure_established_socket<G>(
-    socket: &TcpStream,
-    context: &SenderContext<G>,
-) -> std::io::Result<()> {
-    socket.set_read_timeout(Some(context.timeouts.read()))?;
-    socket.set_write_timeout(Some(context.timeouts.write()))
 }

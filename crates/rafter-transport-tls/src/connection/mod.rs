@@ -5,6 +5,7 @@ mod backoff;
 mod deadline;
 mod dial;
 mod io;
+mod outbound_socket;
 mod receiver;
 mod receiver_registry;
 mod sender;

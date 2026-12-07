@@ -11,6 +11,7 @@ rust-version.workspace = true
 
 [dependencies]
 fs4 = { version = "1.1.0", default-features = false, features = ["sync"] }
+mio = { version = "1.2", default-features = false, features = ["net", "os-poll"] }
 rafter.workspace = true
 rafter-codec = { path = "../rafter-codec" }
 rafter-crc32.workspace = true

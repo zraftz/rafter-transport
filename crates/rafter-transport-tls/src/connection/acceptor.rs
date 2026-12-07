@@ -33,7 +33,12 @@ where
     let mut next_worker = 1_u64;
     while !context.control.shutdown_requested() {
         if context.control.starting() {
-            thread::sleep(context.timeouts.poll());
+            thread::sleep(
+                context
+                    .timeouts
+                    .poll()
+                    .min(context.control.shutdown_wait_limit()),
+            );
             continue;
         }
         if context.registry.reap_finished().is_err() {
@@ -105,7 +110,12 @@ where
                 }
             }
             Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                thread::sleep(context.timeouts.poll());
+                thread::sleep(
+                    context
+                        .timeouts
+                        .poll()
+                        .min(context.control.shutdown_wait_limit()),
+                );
             }
             Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
             Err(error) => {

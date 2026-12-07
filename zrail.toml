@@ -77,6 +77,14 @@ reason = "The published proptest library exposes the proptest crate root."
 kind = "registry"
 requirement = "1"
 
+[[dependencies.crate_root]]
+package = "mio"
+root = "mio"
+reason = "The outbound socket uses Mio readiness polling to bound connect and I/O waits."
+[dependencies.crate_root.source]
+kind = "registry"
+requirement = "1.2"
+
 [source.rust]
 module_docs = "required"
 facades = "declarative"

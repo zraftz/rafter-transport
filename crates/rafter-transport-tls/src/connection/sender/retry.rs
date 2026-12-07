@@ -1,6 +1,9 @@
 //! Retry pacing and configuration-block recovery for one sender worker.
 
-use std::{thread, time::Duration};
+use std::{
+    thread,
+    time::{Duration, Instant},
+};
 
 use super::{should_stop, SenderContext, WorkerStep};
 use crate::connection::backoff::retry_delay;
@@ -61,14 +64,16 @@ pub(super) fn backoff_after_failure<G>(context: &SenderContext<G>, retry_attempt
 }
 
 fn sleep_interruptibly<G>(context: &SenderContext<G>, duration: Duration) {
-    let mut remaining = duration;
-    while !remaining.is_zero()
-        && !context.control.terminal()
-        && !context.control.shutdown_grace_expired()
-    {
-        let step = remaining.min(context.timeouts.poll());
+    let start = Instant::now();
+    loop {
+        let step = duration
+            .saturating_sub(start.elapsed())
+            .min(context.timeouts.poll())
+            .min(context.control.shutdown_wait_limit());
+        if step.is_zero() {
+            return;
+        }
         thread::sleep(step);
-        remaining = remaining.saturating_sub(step);
     }
 }
 
@@ -101,7 +106,11 @@ fn wait_for_endpoint_change<G>(
         if remaining.is_zero() {
             return ConfigurationWait::Reprobe;
         }
-        let step = context.timeouts.poll().min(remaining);
+        let step = context
+            .timeouts
+            .poll()
+            .min(remaining)
+            .min(context.control.shutdown_wait_limit());
         thread::sleep(step);
         remaining = remaining.saturating_sub(step);
     }

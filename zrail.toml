@@ -40,7 +40,7 @@ reason = "The authenticated transport implements the service transport contract.
 [dependencies.crate_root.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-app.git"
-rev = "dc25c83b5ed87c964977d8ed35db339542e890ec"
+rev = "96e7d7ff0d262b3cc944675c6e1206acb1e6ae33"
 
 [[dependencies.crate_root]]
 package = "rafter-app"
@@ -49,7 +49,7 @@ reason = "Integration tests compose the transport with a single application grou
 [dependencies.crate_root.source]
 kind = "git"
 repository = "https://github.com/zraftz/rafter-app.git"
-rev = "dc25c83b5ed87c964977d8ed35db339542e890ec"
+rev = "96e7d7ff0d262b3cc944675c6e1206acb1e6ae33"
 
 [[dependencies.crate_root]]
 package = "rafter-runtime"

@@ -16,8 +16,8 @@ rafter = { git = "https://github.com/zraftz/rafter.git", rev = "e6aa7588d1c2570b
 rafter-crc32 = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
 rafter-runtime = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
 rafter-storage = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
-rafter-app = { git = "https://github.com/zraftz/rafter-app.git", rev = "dc25c83b5ed87c964977d8ed35db339542e890ec" }
-rafter-service = { git = "https://github.com/zraftz/rafter-app.git", rev = "dc25c83b5ed87c964977d8ed35db339542e890ec" }
+rafter-app = { git = "https://github.com/zraftz/rafter-app.git", rev = "96e7d7ff0d262b3cc944675c6e1206acb1e6ae33" }
+rafter-service = { git = "https://github.com/zraftz/rafter-app.git", rev = "96e7d7ff0d262b3cc944675c6e1206acb1e6ae33" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

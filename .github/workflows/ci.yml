@@ -30,6 +30,8 @@ jobs:
         run: cargo fetch --locked
       - name: Build workspace
         run: cargo build --locked --workspace
+      - name: Check the TLS receive allocation bound
+        run: cargo run --manifest-path fuzz/Cargo.toml --bin check-transport-receive-memory
       - name: Run repository checks
         id: zcheck
         run: |

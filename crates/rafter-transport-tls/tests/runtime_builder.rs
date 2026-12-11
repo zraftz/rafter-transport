@@ -89,7 +89,7 @@ fn builder_probes_the_session_store_even_without_outbound_peers() {
 
 #[test]
 fn builder_preflights_aggregate_session_capacity_before_binding() {
-    use rafter_transport_tls::{PeerId, TransportSessionStore};
+    use rafter_transport_tls::{EndpointBook, PeerId, TransportSessionStore};
     use support::session_store::MemorySessionStore;
 
     let sessions = SessionStoreLimits::new(1).expect("one session record");
@@ -99,16 +99,18 @@ fn builder_preflights_aggregate_session_capacity_before_binding() {
     store
         .allocate_outbound_session(&PeerId::new("retired-peer").expect("peer ID"))
         .expect("pre-existing durable record");
-    let result = fixture.try_start_a_with_store(
+    // A certified peer needs session capacity even when it can only dial in.
+    for endpoints in [
         fixture.endpoints_to_b("127.0.0.1:9".parse().expect("discard endpoint")),
-        store.clone(),
-    );
-
-    assert!(matches!(
-        result,
-        Err(TlsTransportBuildError::SessionStore { .. })
-    ));
-    assert_eq!(store.allocation_count(), 1);
+        EndpointBook::new(limits.endpoints()),
+    ] {
+        let result = fixture.try_start_a_with_store(endpoints, store.clone());
+        assert!(matches!(
+            result,
+            Err(TlsTransportBuildError::SessionStore { .. })
+        ));
+        assert_eq!(store.allocation_count(), 1);
+    }
 }
 
 #[test]

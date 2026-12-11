@@ -209,24 +209,7 @@ where
     /// outbound connect, handshake, or write operations are already in progress.
     /// Inbound sockets close so receiver workers wake promptly.
     pub fn shutdown(&self) {
-        self.control.request_shutdown();
-        for queue in self.queues.values() {
-            if queue.close().is_err() {
-                self.control.fail("outbound queue state is poisoned");
-            }
-        }
-        // Receiver admission holds the epoch lock before the inbound queue
-        // lock. Shutdown follows the same order so it cannot invert those
-        // locks while closing a live connection.
-        if self.epochs.shutdown_all().is_err() {
-            self.control.fail("inbound epoch state is poisoned");
-        }
-        if self.inbound_queue.close().is_err() {
-            self.control.fail("inbound queue state is poisoned");
-        }
-        if self.receivers.shutdown_all().is_err() {
-            self.control.fail("receiver registry state is poisoned");
-        }
+        self.close_for_shutdown(|cause| self.control.fail(cause));
     }
 
     /// Shuts down and joins every currently owned worker.
@@ -261,14 +244,31 @@ where
     }
 }
 
-impl<G, C> Drop for TlsPeerTransport<G, C> {
-    fn drop(&mut self) {
+impl<G, C> TlsPeerTransport<G, C> {
+    fn close_for_shutdown(&self, mut report_failure: impl FnMut(&'static str)) {
         self.control.request_shutdown();
         for queue in self.queues.values() {
-            let _ = queue.close();
+            if queue.close().is_err() {
+                report_failure("outbound queue state is poisoned");
+            }
         }
-        let _ = self.epochs.shutdown_all();
-        let _ = self.inbound_queue.close();
-        let _ = self.receivers.shutdown_all();
+        // Receiver admission holds the epoch lock before the inbound queue
+        // lock. Shutdown follows the same order so it cannot invert those
+        // locks while closing a live connection.
+        if self.epochs.shutdown_all().is_err() {
+            report_failure("inbound epoch state is poisoned");
+        }
+        if self.inbound_queue.close().is_err() {
+            report_failure("inbound queue state is poisoned");
+        }
+        if self.receivers.shutdown_all().is_err() {
+            report_failure("receiver registry state is poisoned");
+        }
+    }
+}
+
+impl<G, C> Drop for TlsPeerTransport<G, C> {
+    fn drop(&mut self) {
+        self.close_for_shutdown(|_| {});
     }
 }

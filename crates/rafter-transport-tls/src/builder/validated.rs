@@ -62,18 +62,8 @@ where
         identity
             .validate_local_peer(config.local_peer_id(), &certificates)
             .map_err(|source| TlsTransportBuildError::LocalIdentity { source })?;
-        let peers = endpoints
-            .peer_ids()
-            .map_err(|source| TlsTransportBuildError::EndpointBook { source })?;
-        validate_remote_peers(&config, &certificates, &peers)?;
-        let session_peers: Vec<_> = certificates
-            .peer_ids()
-            .filter(|peer| *peer != config.local_peer_id())
-            .cloned()
-            .collect();
-        sessions
-            .preflight_peers(&session_peers)
-            .map_err(|source| TlsTransportBuildError::SessionStore { source })?;
+        let peers = validate_peer_endpoints(&config, &certificates, &endpoints)?;
+        preflight_peer_sessions(&config, &certificates, &sessions)?;
 
         let handshake = TlsHandshakeConfig::current(
             config.cluster_id().clone(),
@@ -140,12 +130,15 @@ fn validate_dependency_limits<G: Ord>(
     Ok(())
 }
 
-fn validate_remote_peers(
+fn validate_peer_endpoints(
     config: &TransportConfig,
     certificates: &CertificateDirectory,
-    peers: &[PeerId],
-) -> Result<(), TlsTransportBuildError> {
-    for peer in peers {
+    endpoints: &EndpointBook,
+) -> Result<Vec<PeerId>, TlsTransportBuildError> {
+    let peers = endpoints
+        .peer_ids()
+        .map_err(|source| TlsTransportBuildError::EndpointBook { source })?;
+    for peer in &peers {
         if peer == config.local_peer_id() {
             return Err(TlsTransportBuildError::LocalPeerEndpoint { peer: peer.clone() });
         }
@@ -153,7 +146,23 @@ fn validate_remote_peers(
             return Err(TlsTransportBuildError::UnconfiguredCertificate { peer: peer.clone() });
         }
     }
-    Ok(())
+    Ok(peers)
+}
+
+fn preflight_peer_sessions(
+    config: &TransportConfig,
+    certificates: &CertificateDirectory,
+    sessions: &SessionStoreHandle,
+) -> Result<(), TlsTransportBuildError> {
+    // A certified peer can connect inbound without an outbound endpoint.
+    let session_peers: Vec<_> = certificates
+        .peer_ids()
+        .filter(|peer| *peer != config.local_peer_id())
+        .cloned()
+        .collect();
+    sessions
+        .preflight_peers(&session_peers)
+        .map_err(|source| TlsTransportBuildError::SessionStore { source })
 }
 
 fn bind_listener(config: &TransportConfig) -> Result<TcpListener, TlsTransportBuildError> {
